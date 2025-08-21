@@ -19,7 +19,7 @@ for p in all_players:
     conn.commit()
 '''
 conn.close()
-game_id = "0042400407"  # przykładowy GAME_ID
+game_id = "2022400503"  # przykładowy GAME_ID
 boxscore = BoxScoreTraditionalV2(game_id=game_id)
 players_stats = boxscore.get_data_frames()[0]
 print(players_stats.head())
@@ -28,9 +28,7 @@ print(f"Najlepszy zawodnik: {best_player['PLAYER_NAME']}, punkty: {best_player['
 #Terminarz spotkań
 conn1 = sqlite3.connect('games.db')
 cur1 = conn1.cursor()
-cur1.execute('''
-ALTER TABLE games ADD COLUMN mvp_points INTEGER;
-''')
+
 
 # Zakres sezonu
 start_date = datetime(2024, 10, 22)
@@ -43,6 +41,11 @@ print(df[['GAME_ID','GAME_DATE','MATCHUP', 'WL','PTS']].head())
 df_home = df[df['MATCHUP'].str.contains("vs.", na=False)]
 conn1 = sqlite3.connect("games.db")
 cur1 = conn1.cursor()
+cur1.execute("""
+UPDATE games
+SET mvp_name = ?, mvp_points = ?
+WHERE game_id = ?
+""", (best_player['PLAYER_NAME'], best_player['PTS'], game_id))
 for _, row in df_home.iterrows():
     home_team, away_team = row["MATCHUP"].split(" vs. ")
     cur1.execute('''
